@@ -6,7 +6,43 @@
     <title>Unity Web Player | LanternFair</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
+  
+<style>
+@media (orientation: portrait) {
+  html, body { margin: 0; overflow: hidden; background: #101427; }
+  #unity-container.unity-mobile {
+    position: fixed;
+    left: 100vw;
+    top: 0;
+    width: 100vh;
+    height: 100vw;
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
+  #unity-container.unity-mobile canvas {
+    width: 100%;
+    height: 100%;
+  }
+}
+</style>
+<script>
+(function () {
+  function requestLandscape() {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(function () {});
+      } else if (screen.lockOrientation) {
+        screen.lockOrientation('landscape');
+      } else if (screen.mozLockOrientation) {
+        screen.mozLockOrientation('landscape');
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', requestLandscape, { once: true });
+  document.addEventListener('touchstart', requestLandscape, { once: true, passive: true });
+})();
+</script>
+</head>
   <body>
     <div id="unity-container" class="unity-desktop">
       <div id="unity-fullscreen-container">
