@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#090b16">
+  <link rel="icon" href="data:,">
+  <title>元宵灯会 · 拾灯</title>
+  <style>
+    :root {
+      --gold: #f2c46d;
+      --cream: #fff4d6;
+      --red: #a93427;
+      --ink: #090b16;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 28%, #28203a 0, #111426 42%, #070914 100%);
+      color: var(--cream);
+      font-family: "KaiTi", "STKaiti", "Microsoft YaHei", sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #ar-video,
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #ar-video {
+      display: none;
+      object-fit: cover;
+      background: #000;
+    }
+
+    body.ar-mode #ar-video {
+      display: block;
+    }
+
+    #game-canvas {
+      z-index: 2;
+      display: block;
+      outline: none;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, transparent 45%, rgba(4, 6, 15, .54) 100%);
+    }
+
+    .hud {
+      position: fixed;
+      inset: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left));
+      z-index: 8;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    body.playing .hud {
+      display: flex;
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 10px;
+    }
+
+    .pill {
+      min-width: 108px;
+      padding: 9px 15px;
+      border: 1px solid rgba(242, 196, 109, .42);
+      border-radius: 999px;
+      background: rgba(8, 10, 21, .68);
+      color: var(--cream);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .25);
+    }
+
+    #exit-button {
+      pointer-events: auto;
+      width: 74px;
+      height: 40px;
+      border: 1px solid rgba(255, 230, 188, .58);
+      border-radius: 999px;
+      background: rgba(150, 42, 32, .88);
+      color: #fff7e7;
+      font: 16px "Microsoft YaHei", sans-serif;
+      letter-spacing: 2px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, .35);
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        linear-gradient(180deg, rgba(8, 10, 22, .48), rgba(8, 10, 22, .78)),
+        radial-gradient(circle at 50% 35%, rgba(132, 58, 41, .3), transparent 50%);
+      text-align: center;
+    }
+
+    .screen.hidden {
+      display: none;
+    }
+
+    .moon-mark {
+      width: 62px;
+      height: 62px;
+      margin-bottom: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow:
+        -16px 8px 0 2px rgba(17, 20, 38, .94),
+        0 0 38px rgba(242, 196, 109, .35);
+      transform: rotate(-8deg);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--cream);
+      font-size: clamp(38px, 8vw, 76px);
+      font-weight: 500;
+      letter-spacing: .11em;
+      text-shadow: 0 4px 26px rgba(242, 196, 109, .22);
+    }
+
+    .subtitle {
+      margin: 6px 0 28px;
+      color: var(--gold);
+      font-size: clamp(16px, 3.2vw, 24px);
+      letter-spacing: .22em;
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 18px;
+    }
+
+    .mode-button {
+      width: min(38vw, 260px);
+      min-width: 150px;
+      padding: 17px 20px;
+      border: 1px solid rgba(255, 235, 188, .6);
+      border-radius: 18px;
+      color: #fff8e8;
+      font: 22px "KaiTi", "STKaiti", serif;
+      letter-spacing: .12em;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .34);
+    }
+
+    #start-3d {
+      background: linear-gradient(145deg, #c36b25, #833d1d);
+    }
+
+    #start-ar {
+      background: linear-gradient(145deg, #a63e31, #642a45);
+    }
+
+    .menu-note {
+      margin: 24px 0 0;
+      max-width: 680px;
+      color: rgba(255, 242, 215, .72);
+      font: 15px/1.8 "Microsoft YaHei", sans-serif;
+    }
+
+    #start-message {
+      min-height: 26px;
+      margin-top: 12px;
+      color: #ffd29b;
+      font: 15px "Microsoft YaHei", sans-serif;
+    }
+
+    #joystick {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 12;
+      display: none;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(242, 196, 109, .09) 0 45%, rgba(242, 196, 109, .2) 46% 48%, rgba(242, 196, 109, .05) 49% 100%);
+      border: 2px solid rgba(242, 196, 109, .42);
+      box-shadow:
+        inset 0 0 26px rgba(242, 196, 109, .12),
+        0 8px 28px rgba(0, 0, 0, .28);
+      touch-action: none;
+    }
+
+    body.playing #joystick {
+      display: block;
+    }
+
+    #joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 240, 193, .78);
+      background: radial-gradient(circle at 38% 32%, #ffedaf, #d98d35 58%, #8e431c);
+      box-shadow: 0 0 21px rgba(255, 171, 62, .56);
+      transform: translate(0, 0);
+      pointer-events: none;
+    }
+
+    #hint {
+      position: fixed;
+      left: 50%;
+      bottom: max(15px, env(safe-area-inset-bottom));
+      z-index: 7;
+      display: none;
+      max-width: 54vw;
+      padding: 8px 18px;
+      border-radius: 999px;
+      color: rgba(255, 242, 215, .82);
+      background: rgba(7, 9, 19, .54);
+      font: 13px "Microsoft YaHei", sans-serif;
+      text-align: center;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    body.playing #hint {
+      display: block;
+    }
+
+    .end-card {
+      width: min(88vw, 540px);
+      padding: 34px;
+      border: 1px solid rgba(242, 196, 109, .4);
+      border-radius: 28px;
+      background: rgba(10, 12, 24, .92);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .55);
+    }
+
+    .end-card h2 {
+      margin: 0 0 12px;
+      color: var(--gold);
+      font-size: clamp(34px, 6vw, 54px);
+      font-weight: 500;
+    }
+
+    .end-card p {
+      color: rgba(255, 244, 220, .84);
+      font: 18px/1.8 "Microsoft YaHei", sans-serif;
+    }
+
+    .end-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .small-button {
+      min-width: 130px;
+      padding: 13px 20px;
+      border: 1px solid rgba(255, 229, 177, .6);
+      border-radius: 999px;
+      color: #fff7e5;
+      background: #9f3e2e;
+      font: 17px "Microsoft YaHei", sans-serif;
+    }
+
+    .small-button.secondary {
+      background: rgba(255, 255, 255, .08);
+    }
+
+    @media (max-height: 430px) {
+      .moon-mark {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 4px;
+        box-shadow:
+          -11px 6px 0 1px rgba(17, 20, 38, .94),
+          0 0 26px rgba(242, 196, 109, .35);
+      }
+
+      h1 {
+        font-size: clamp(30px, 6.8vw, 54px);
+      }
+
+      .subtitle {
+        margin-bottom: 14px;
+      }
+
+      .mode-button {
+        padding: 13px 18px;
+      }
+
+      .menu-note {
+        margin-top: 12px;
+        line-height: 1.55;
+      }
+
+      #joystick {
+        width: 126px;
+        height: 126px;
+      }
+
+      #joystick-knob {
+        width: 50px;
+        height: 50px;
+        margin: -25px 0 0 -25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <video id="ar-video" autoplay muted playsinline></video>
+  <canvas id="game-canvas" tabindex="-1"></canvas>
+  <div class="vignette"></div>
+
+  <div class="hud">
+    <div class="hud-stats">
+      <div class="pill" id="timer">时间 60.0 s</div>
+      <div class="pill" id="score">孔明灯 0 / 5</div>
+    </div>
+    <button id="exit-button" type="button">退出</button>
+  </div>
+
+  <section class="screen" id="menu">
+    <div class="moon-mark"></div>
+    <h1>元宵灯会 · 拾灯</h1>
+    <p class="subtitle">以烛火拾起五盏孔明灯</p>
+    <div class="mode-buttons">
+      <button class="mode-button" id="start-3d" type="button">进入 3D 灯会</button>
+      <button class="mode-button" id="start-ar" type="button">AR 实景拾灯</button>
+    </div>
+    <p class="menu-note">右侧摇杆控制火光，左侧滑动旋转视角。AR 模式会请求后置摄像头权限。</p>
+    <div id="start-message" role="status"></div>
+  </section>
+
+  <section class="screen hidden" id="end-screen">
+    <div class="end-card">
+      <h2 id="end-title">灯会圆满</h2>
+      <p id="end-stats"></p>
+      <div class="end-actions">
+        <button class="small-button" id="restart-button" type="button">再来一局</button>
+        <button class="small-button secondary" id="home-button" type="button">返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="joystick" aria-label="移动火光">
+    <div id="joystick-knob"></div>
+  </div>
+  <div id="hint">右侧摇杆控制火光 · 左侧滑动旋转</div>
+
+  <script src="three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
