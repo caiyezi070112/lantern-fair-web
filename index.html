@@ -59,7 +59,7 @@ html, body {
 })();
 </script>
 
-<style id="lantern-runtime-v20">
+<style id="lantern-runtime-v21">
 #unity-container.unity-mobile {
   position: fixed !important;
   left: 0 !important;
@@ -116,13 +116,7 @@ html, body {
   var cdnBase = 'https://cdn.jsdelivr.net/gh/caiyezi070112/lantern-fair-web@main/Build';
   var localBase = new URL('Build/', document.baseURI).href;
   var nativeFetch = window.fetch.bind(window);
-  var groups = {
-    'WebGL-QR.data.unityweb': [
-      'WebGL-QR.data.unityweb.part00',
-      'WebGL-QR.data.unityweb.part01',
-      'WebGL-QR.data.unityweb.part02'
-    ]
-  };
+  var groups = {};
   function fetchBytes(url, timeoutMs) {
     var controller = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () {
@@ -144,8 +138,8 @@ html, body {
     });
   }
   function getPart(name) {
-    var localUrl = localBase + name + '?v=20';
-    var cdnUrl = cdnBase + '/' + name + '?v=20';
+    var localUrl = localBase + name + '?v=21';
+    var cdnUrl = cdnBase + '/' + name + '?v=21';
     return fetchBytes(localUrl, 20000).catch(function () {
       return fetchBytes(cdnUrl, 20000);
     });
@@ -239,12 +233,12 @@ html, body {
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL-QR.loader.js?v=20";
+      var loaderUrl = buildUrl + "/WebGL-QR.loader.js?v=21";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebGL-QR.data.unityweb?v=20",
-        frameworkUrl: buildUrl + "/WebGL-QR.framework.js.unityweb?v=20",
-        codeUrl: buildUrl + "/WebGL-QR.wasm.unityweb?v=20",
+        dataUrl: buildUrl + "/WebGL-QR.data.unityweb?v=21",
+        frameworkUrl: buildUrl + "/WebGL-QR.framework.js.unityweb?v=21",
+        codeUrl: buildUrl + "/WebGL-QR.wasm.unityweb?v=21",
         streamingAssetsUrl: "StreamingAssets",
         cacheControl: function () { return "no-store"; },
         autoSyncPersistentDataPath: false,
@@ -256,7 +250,7 @@ html, body {
 
         companyName: "DefaultCompany",
         productName: "LanternFair",
-        productVersion: "0.1.0-v20",
+        productVersion: "0.1.0-v21",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
