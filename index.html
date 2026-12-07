@@ -7,7 +7,7 @@
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
   
-<style id="lantern-runtime-v16">
+<style>
 #unity-container.unity-mobile {
   position: fixed !important;
   left: 0 !important;
@@ -59,7 +59,7 @@ html, body {
 })();
 </script>
 
-<style id="lantern-runtime-v17">
+<style id="lantern-runtime-v18">
 #unity-container.unity-mobile {
   position: fixed !important;
   left: 0 !important;
@@ -116,65 +116,77 @@ html, body {
   var cdnBase = 'https://cdn.jsdelivr.net/gh/caiyezi070112/lantern-fair-web@main/Build';
   var localBase = new URL('Build/', document.baseURI).href;
   var nativeFetch = window.fetch.bind(window);
-  var partNames = [
-    'WebGL-QR.data.unityweb.part00',
-    'WebGL-QR.data.unityweb.part01',
-    'WebGL-QR.data.unityweb.part02'
-  ];
+  var groups = {
+    'WebGL-QR.data.unityweb': [
+      'WebGL-QR.data.unityweb.part00',
+      'WebGL-QR.data.unityweb.part01',
+      'WebGL-QR.data.unityweb.part02'
+    ],
+    'WebGL-QR.wasm.unityweb': [
+      'WebGL-QR.wasm.unityweb.part00',
+      'WebGL-QR.wasm.unityweb.part01'
+    ]
+  };
+  function fetchBytes(url, timeoutMs) {
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (controller) controller.abort();
+    }, timeoutMs);
+    return nativeFetch(url, {
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: controller ? controller.signal : undefined
+    }).then(function (response) {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.arrayBuffer();
+    }).then(function (buffer) {
+      clearTimeout(timer);
+      return new Uint8Array(buffer);
+    }, function (error) {
+      clearTimeout(timer);
+      throw error;
+    });
+  }
   function getPart(name) {
-    var cdnUrl = cdnBase + '/' + name + '?v=17';
-    var localUrl = localBase + name + '?v=17';
-    return nativeFetch(cdnUrl, { cache: 'no-store', credentials: 'omit' })
-      .then(function (response) {
-        if (!response.ok) throw new Error('CDN ' + response.status);
-        return response;
-      })
-      .catch(function () {
-        return nativeFetch(localUrl, { cache: 'no-store' })
-          .then(function (response) {
-            if (!response.ok) throw new Error('local ' + response.status);
-            return response;
-          });
-      });
+    var localUrl = localBase + name + '?v=18';
+    var cdnUrl = cdnBase + '/' + name + '?v=18';
+    return fetchBytes(localUrl, 20000).catch(function () {
+      return fetchBytes(cdnUrl, 20000);
+    });
+  }
+  function combine(parts) {
+    var totalLength = parts.reduce(function (sum, part) {
+      return sum + part.length;
+    }, 0);
+    var stream = new ReadableStream({
+      start: function (controller) {
+        parts.forEach(function (part) {
+          controller.enqueue(part);
+        });
+        controller.close();
+      }
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/vnd.unity',
+        'Content-Length': String(totalLength)
+      }
+    });
   }
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (url.indexOf('WebGL-QR.data.unityweb') !== -1) {
-      return Promise.all(partNames.map(getPart)).then(function (responses) {
-        var totalLength = responses.reduce(function (sum, response) {
-          return sum + Number(response.headers.get('Content-Length') || 0);
-        }, 0);
-        var stream = new ReadableStream({
-          start: function (controller) {
-            function readAt(index) {
-              if (index >= responses.length) {
-                controller.close();
-                return;
-              }
-              var reader = responses[index].body.getReader();
-              function pump() {
-                return reader.read().then(function (result) {
-                  if (result.done) {
-                    readAt(index + 1);
-                    return;
-                  }
-                  controller.enqueue(result.value);
-                  return pump();
-                });
-              }
-              return pump();
-            }
-            readAt(0);
-          }
+    var groupName = Object.keys(groups).find(function (name) {
+      return url.indexOf(name) !== -1;
+    });
+    if (groupName) {
+      return Promise.all(groups[groupName].map(getPart))
+        .then(combine)
+        .catch(function () {
+          return fetchBytes(url, 90000).then(function (part) {
+            return combine([part]);
+          });
         });
-        return new Response(stream, {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/vnd.unity',
-            'Content-Length': String(totalLength)
-          }
-        });
-      });
     }
     return nativeFetch(input, init);
   };
@@ -231,15 +243,13 @@ html, body {
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL-QR.loader.js?v=17";
+      var loaderUrl = buildUrl + "/WebGL-QR.loader.js?v=18";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebGL-QR.data.unityweb?v=17",
-        frameworkUrl: buildUrl + "/WebGL-QR.framework.js.unityweb?v=17",
-        codeUrl: buildUrl + "/WebGL-QR.wasm.unityweb?v=17",
+        dataUrl: buildUrl + "/WebGL-QR.data.unityweb?v=18",
+        frameworkUrl: buildUrl + "/WebGL-QR.framework.js.unityweb?v=18",
+        codeUrl: buildUrl + "/WebGL-QR.wasm.unityweb?v=18",
         streamingAssetsUrl: "StreamingAssets",
-        cacheControl: function () { return "no-store"; },
-        autoSyncPersistentDataPath: false,
         cacheControl: function () { return "no-store"; },
         autoSyncPersistentDataPath: false,
 
@@ -250,7 +260,7 @@ html, body {
 
         companyName: "DefaultCompany",
         productName: "LanternFair",
-        productVersion: "0.1.0-v17",
+        productVersion: "0.1.0-v18",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
