@@ -7,59 +7,7 @@
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
   
-<style>
-#unity-container.unity-mobile {
-  position: fixed !important;
-  left: 0 !important;
-  top: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  transform: none !important;
-}
-#unity-container.unity-mobile #unity-fullscreen-container,
-#unity-container.unity-mobile #unity-canvas {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-}
-html, body {
-  margin: 0;
-  overflow: hidden;
-  background: #101427;
-}
-</style>
-<script>
-(function () {
-  if (typeof WebAssembly !== 'undefined') {
-    try { WebAssembly.instantiateStreaming = undefined; } catch (e) {}
-    try { WebAssembly.compileStreaming = undefined; } catch (e) {}
-  }
-  function applyResponsiveLayout() {
-    var container = document.querySelector('#unity-container');
-    var canvas = document.querySelector('#unity-canvas');
-    if (!container || !canvas) return;
-    if (window.innerWidth <= 900) {
-      container.classList.add('unity-mobile');
-      canvas.classList.add('unity-mobile');
-      container.style.width = '100vw';
-      container.style.height = '100vh';
-    }
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyResponsiveLayout, { once: true });
-  } else {
-    applyResponsiveLayout();
-  }
-  window.addEventListener('resize', applyResponsiveLayout);
-  window.addEventListener('orientationchange', applyResponsiveLayout);
-})();
-</script>
-
-<style id="lantern-runtime-v18">
+<style id="lantern-runtime-v19">
 #unity-container.unity-mobile {
   position: fixed !important;
   left: 0 !important;
@@ -148,8 +96,8 @@ html, body {
     });
   }
   function getPart(name) {
-    var localUrl = localBase + name + '?v=18';
-    var cdnUrl = cdnBase + '/' + name + '?v=18';
+    var localUrl = localBase + name + '?v=19';
+    var cdnUrl = cdnBase + '/' + name + '?v=19';
     return fetchBytes(localUrl, 20000).catch(function () {
       return fetchBytes(cdnUrl, 20000);
     });
@@ -243,12 +191,12 @@ html, body {
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL-QR.loader.js?v=18";
+      var loaderUrl = buildUrl + "/WebGL-QR.loader.js?v=19";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebGL-QR.data.unityweb?v=18",
-        frameworkUrl: buildUrl + "/WebGL-QR.framework.js.unityweb?v=18",
-        codeUrl: buildUrl + "/WebGL-QR.wasm.unityweb?v=18",
+        dataUrl: buildUrl + "/WebGL-QR.data.unityweb?v=19",
+        frameworkUrl: buildUrl + "/WebGL-QR.framework.js.unityweb?v=19",
+        codeUrl: buildUrl + "/WebGL-QR.wasm.unityweb?v=19",
         streamingAssetsUrl: "StreamingAssets",
         cacheControl: function () { return "no-store"; },
         autoSyncPersistentDataPath: false,
@@ -260,7 +208,7 @@ html, body {
 
         companyName: "DefaultCompany",
         productName: "LanternFair",
-        productVersion: "0.1.0-v18",
+        productVersion: "0.1.0-v19",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
