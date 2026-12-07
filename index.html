@@ -34,6 +34,10 @@ html, body {
 </style>
 <script>
 (function () {
+  if (typeof WebAssembly !== 'undefined') {
+    try { WebAssembly.instantiateStreaming = undefined; } catch (e) {}
+    try { WebAssembly.compileStreaming = undefined; } catch (e) {}
+  }
   function applyResponsiveLayout() {
     var container = document.querySelector('#unity-container');
     var canvas = document.querySelector('#unity-canvas');
